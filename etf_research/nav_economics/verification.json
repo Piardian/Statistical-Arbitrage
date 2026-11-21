@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "unit_tests_passed": 9,
+  "issuer_cache_replay_identical": true,
+  "raw_hashes_verified": true,
+  "frozen_source_hashes_verified": true,
+  "all_conditional_valuation_cashflows_reconciled": true,
+  "ivv_distributions_match_at_source_precision": true,
+  "all_execution_flags_false": true,
+  "realized_pnl_not_invented": true,
+  "report_links_verified": true,
+  "verified_run": "C:\\Users\\piard\\Documents\\Codex\\2026-11-07\\i-statistiksel-arbitraj-statarb-pairs\\outputs\\etf_research\\nav_economics\\runs\\20261108T011400443643Z",
+  "old_z_score_results_preserved": true
+}

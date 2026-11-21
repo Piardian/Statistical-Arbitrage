@@ -1,0 +1,18 @@
+{
+  "title": "Relative Desk",
+  "port": 8766,
+  "pairs": [["ETHUSDT_261225", "ETHUSDT"], ["ARBUSDT", "OPUSDT"], ["APTUSDT", "SUIUSDT"], ["ETHUSDT", "SOLUSDT"], ["BTCUSDT", "ETHUSDT"], ["BNBUSDT", "ETHUSDT"], ["AVAXUSDT", "NEARUSDT"], ["ADAUSDT", "DOTUSDT"], ["LINKUSDT", "UNIUSDT"], ["AAVEUSDT", "LDOUSDT"], ["DOGEUSDT", "1000SHIBUSDT"], ["LTCUSDT", "BCHUSDT"]],
+  "model_minutes": 240,
+  "history_minutes": 600,
+  "rvol_minutes": 30,
+  "z_threshold": 2.5,
+  "rvol_threshold": 5.0,
+  "alarm_cooldown_seconds": 60,
+  "sound": true,
+  "order_usd": 100,
+  "max_order_usd": 1000,
+  "quote_max_age_ms": 7000,
+  "paper_latency_ms": 150,
+  "paper_maker_fee_bps": 2,
+  "paper_taker_fee_bps": 5
+}

@@ -1,0 +1,15 @@
+@media (max-height:900px) and (min-width:1001px){
+ .topbar{height:64px}.ribbon{height:40px}
+ main{height:calc(100vh - 258px);min-height:494px;padding-top:10px;padding-bottom:10px}
+ .panel-heading{padding-top:11px;padding-bottom:8px}.cockpit-heading h2{font-size:18px}
+ .pair-comment{margin-bottom:7px;font-size:9px;min-height:12px}
+ .dom-grid{min-height:225px}.levels{min-height:174px}.level{height:14px;min-height:14px;font-size:9px}
+ .dom-labels{padding:5px 8px}.dom-title{padding:7px 9px}.dom-mid{padding:6px 8px;font-size:13px}.dom-bottom{padding:5px 8px}
+ .order-ticket{padding:9px 12px 8px;margin-top:8px}.ticket-top{margin-bottom:8px}.ticket-top h3{font-size:11px}
+ .ticket-buttons button{padding:7px 10px}.ticket-buttons small{font-size:8px}.panic-row{margin-top:7px}.panic{padding:6px 9px}
+ .ticket-note{margin-top:7px}.pair-row{min-height:35px;padding-top:4px;padding-bottom:4px}
+ .pair-row svg{height:9px}.scanner-meta{padding-bottom:8px}.scanner-foot{padding:7px 14px}
+ .blotter{height:120px;margin-bottom:9px}.blotter-content{height:83px}.blotter-top{height:35px}
+ .tape-row{padding-top:5px;padding-bottom:5px}.alerts-heading{padding-top:9px}.alert-item{padding:7px 2px}
+ footer{padding-bottom:7px}
+}

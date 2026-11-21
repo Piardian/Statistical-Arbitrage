@@ -1,0 +1,26 @@
+{
+  "status": "LOCAL_BRIDGE_READY",
+  "verified_utc": "2026-11-08T07:29:24.833478+00:00",
+  "unit_tests_passed": 14,
+  "javascript_syntax_check": "PASS",
+  "local_server_health": "PASS",
+  "password_form_ready": true,
+  "local_write_controls_verified": true,
+  "remote_endpoint": "https://data.alpaca.markets/v2/stocks/quotes/latest",
+  "feed_pinned_to": "iex",
+  "windows_credential_backend": "Windows Credential Manager",
+  "credentials_saved": false,
+  "actual_alpaca_access_verified": false,
+  "connection": "NEEDS_KEYS",
+  "recorded_samples": 0,
+  "iiv_verified": false,
+  "orders_enabled": false,
+  "realized_pnl": null,
+  "requires_user_local_key_entry": true,
+  "source_sha256": {
+    "bridge.py": "d0c5f7e017d3a56d218cf07851f8defdd26e2be2a2df71384989c2f5f8a66d5f",
+    "page.html": "7f170d4eb7c8118d384305d24c8a83f8afb3d98227ccd63ac9032a0d70c08ad4",
+    "start.ps1": "99e3a0780ddd195dac9d072ae8bd9bc9b8260355126c31fbf4f2f69306e08e9d",
+    "test_bridge.py": "78cc3eaf00914007ae42948a4acefecce12be03916cf051254f4396407208c52"
+  }
+}

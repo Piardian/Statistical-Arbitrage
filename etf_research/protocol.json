@@ -1,0 +1,27 @@
+{
+  "version": "etf-relative-value-v1",
+  "research_only": true,
+  "provider": "Yahoo public chart endpoint; unofficial interface, no access guarantee",
+  "start": "2018-01-01",
+  "end_exclusive": "2026-11-07",
+  "symbols": ["SPY", "IVV", "VOO"],
+  "pairs": [["SPY", "IVV"], ["SPY", "VOO"], ["IVV", "VOO"]],
+  "lookback_sessions": 60,
+  "entry_z": 2.0,
+  "exit_z": 0.5,
+  "stop_z": 4.0,
+  "max_holding_sessions": 10,
+  "gross_usd_per_pair": 10000,
+  "commission_bps_per_leg_execution": 0.5,
+  "slippage_bps_per_leg_execution": 1.0,
+  "short_borrow_annual": 0.03,
+  "cost_multipliers": [1, 2],
+  "periods": {
+    "development": ["2020-01-01", "2022-12-31"],
+    "validation": ["2023-01-01", "2024-12-31"],
+    "reserved_retrospective_test": ["2025-01-01", "2026-11-06"]
+  },
+  "frozen_before_full_download": true,
+  "parameter_search": false,
+  "promotion_to_live": false
+}

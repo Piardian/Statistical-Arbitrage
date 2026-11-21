@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "unit_tests_passed": 12,
+  "completed_experiments": 18,
+  "first_download_run": "C:\\Users\\piard\\Documents\\Codex\\2026-11-07\\i-statistiksel-arbitraj-statarb-pairs\\outputs\\etf_research\\runs\\20261108T005932176462Z",
+  "verified_run": "C:\\Users\\piard\\Documents\\Codex\\2026-11-07\\i-statistiksel-arbitraj-statarb-pairs\\outputs\\etf_research\\runs\\20261108T010209890862Z",
+  "offline_replay_identical": true,
+  "raw_hashes_verified": true,
+  "frozen_code_and_protocol_hashes_verified": true,
+  "all_trade_cashflows_reconciled": true,
+  "next_session_execution_verified": true,
+  "monthly_csv_and_report_links_present": true,
+  "edge_proven": false,
+  "live_orders_enabled": false
+}

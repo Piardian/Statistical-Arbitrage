@@ -1,0 +1,21 @@
+{
+  "version": "nav-economic-feasibility-v1",
+  "research_only": true,
+  "orders_enabled": false,
+  "pair": ["SPY", "IVV"],
+  "start": "2018-01-01",
+  "end_exclusive": "2026-11-07",
+  "gross_reference_usd": 10000,
+  "commission_bps_each_execution": 0.5,
+  "adverse_execution_bps_each_execution": 1.0,
+  "short_borrow_annual": 0.03,
+  "illustrative_holding_calendar_days": 3,
+  "minimum_illustrative_net_usd": 2.0,
+  "cost_multipliers": [1, 2],
+  "parameter_search": false,
+  "test_type": "historical_valuation_and_data_feasibility_not_backtest",
+  "nav_publication_timestamps_verified": false,
+  "historical_executable_quotes_verified": false,
+  "borrow_availability_verified": false,
+  "creation_redemption_access_verified": false
+}

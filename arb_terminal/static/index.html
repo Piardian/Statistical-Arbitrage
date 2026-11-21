@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="terminal-token" content="__CSRF__">
+  <title>Relative Desk · Arbitraj Terminali</title>
+  <link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/compact.css"><link rel="stylesheet" href="/static/auto.css"><script src="/static/app.js" defer></script><script src="/static/auto.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-icon">≋</span><span>RELATIVE<span class="brand-light"> / DESK</span><small>CANLI ARBİTRAJ TERMİNALİ</small></span></a>
+  <div class="feed-pill"><i id="feed-dot"></i><span id="feed-label">Akış bağlanıyor</span><span class="divider"></span><b id="universe">20 VARLIK / 11 ÇİFT</b></div>
+  <div class="top-actions"><button id="sound" title="Bilgisayardaki sesli alarmları aç/kapat">♪ Ses açık</button><button id="settings-open">⚙ Ayarlar</button><button id="connect-open" class="account">Hesap bağla <span>↗</span></button><time id="clock">—</time></div>
+</header>
+<section class="ribbon">
+  <div class="mode-switch"><button id="paper-mode" class="active">PAPER</button><button id="live-mode">CANLI EMİR</button></div>
+  <span class="mode-description" id="mode-description">Gerçek piyasa verisi · Simüle emirler</span>
+  <span id="sync-error" class="error-inline"></span>
+  <div class="ribbon-right"><span class="tiny-label">OTURUM PNL</span><strong id="pnl">$0.00</strong><span class="tiny-label" id="fee-label">PAPER / GİDER DAHİL</span><button id="hotkeys-toggle" class="hotkey-on">⌨ Kısayollar açık</button></div>
+</section>
+<section class="auto-bar" id="auto-bar">
+  <div class="auto-brand"><span class="auto-icon">⇄</span><div><b>OTOMATİK ÇİFT İŞLEMİ <small>PAPER</small></b><span id="auto-status">Kapalı · sanal hesap</span></div></div>
+  <div class="auto-rule-summary" id="auto-rule-summary">±2σ giriş · 0.5σ çıkış · 4σ stop · toplam $200</div>
+  <div class="auto-metric"><small>BUGÜN / SANAL</small><strong id="auto-pnl">$0.00</strong></div>
+  <div class="auto-metric"><small>KAPANAN ÇİFT</small><strong id="auto-count">0</strong></div>
+  <button id="performance-open">▤ Performans</button><button id="auto-rules-open">Kurallar</button><button id="auto-start" class="auto-start">▶ Otomasyonu başlat</button><button id="auto-stop" class="auto-stop" disabled>■ Durdur ve kapat</button>
+</section>
+<main>
+  <aside class="scanner panel">
+    <div class="panel-heading"><div><span class="eyebrow">01 / GÖZ</span><h2>Sapma tarayıcısı</h2></div><span class="live-tag"><i></i> CANLI</span></div>
+    <div class="scanner-meta"><span id="threshold-label">Z ±2.0 · RVOL ≥5.0x</span><button id="sort-toggle" class="text-button">|Z| sırala ↓</button></div>
+    <div class="scan-columns"><span>ÇİFT / 240 DK MODEL</span><span>Z-SKOR</span><span>RVOL</span></div>
+    <div id="pairs" class="pair-list"><div class="empty-state">Piyasa verisi ve modeller yükleniyor…</div></div>
+    <div class="scanner-foot"><span id="models-ready">0 / 11 model hazır</span><span>OLS · 1 dk</span></div>
+    <div class="alerts-heading"><h3>Alarm akışı</h3><span id="alarm-count">0</span></div>
+    <div id="alerts" class="alert-list"><div class="empty-state small">Eşik geçişleri burada görünecek.</div></div>
+    <div class="scanner-note">Alarm = model sapması. Fiyatın yakınsayacağına dair garanti değildir.</div>
+  </aside>
+  <section class="cockpit panel">
+    <div class="panel-heading cockpit-heading"><div><span class="eyebrow">02 / KOKPİT</span><h2 id="selected-pair">ARB <span>/</span> OP</h2></div><div class="pair-stats"><span>Z-SKOR <b id="pair-z">—</b></span><span>HEDGE β <b id="pair-beta">—</b></span></div></div>
+    <div id="pair-comment" class="pair-comment">Canlı fiyat bekleniyor…</div>
+    <div class="dom-grid"><article class="dom" id="dom-y"></article><article class="dom" id="dom-x"></article></div>
+    <div class="order-ticket">
+      <div class="ticket-top"><div><span class="eyebrow">03 / TETİK</span><h3>Pasif emir <span>· Post-only / GTX</span></h3></div><div class="amount"><label for="order-usd">TUTAR</label><span>$</span><input id="order-usd" type="number" min="1" max="1000" value="100" step="10"></div></div>
+      <div class="ticket-buttons"><button id="buy" class="buy"><kbd>W</kbd><span>Bid’e LONG<small id="buy-symbol">ARB · $100</small></span><span class="order-arrow">↗</span></button><button id="sell" class="sell"><kbd>S</kbd><span>Ask’e SHORT<small id="sell-symbol">ARB · $100</small></span><span class="order-arrow">↘</span></button></div>
+      <div class="panic-row"><button id="panic" class="panic"><kbd>SPACE</kbd><span>Emirleri iptal et ve pozisyonları kapat</span><b>⏹</b></button><button id="resume" hidden>Emirleri yeniden aç</button></div>
+      <div class="ticket-note"><i class="active-marker"></i><span id="active-leg-label">Aktif bacak: ARB</span><span>DOM başlığına tıklayarak değiştir.</span></div>
+    </div>
+  </section>
+  <aside class="tape-panel panel">
+    <div class="panel-heading"><div><span class="eyebrow">PİYASA AKIŞI</span><h2>Tape <span>/ İşlemler</span></h2></div><span class="pulse-dot"></span></div>
+    <div class="tape-tools"><span>Seçili çift · Binance</span><label>Min $ <input id="tape-min" type="number" value="0" min="0" step="100"></label></div>
+    <div class="tape-columns"><span>SAAT / VARLIK</span><span>FİYAT</span><span>USD</span></div>
+    <div id="tape" class="tape-list"><div class="empty-state">Gerçekleşen işlemler bekleniyor…</div></div>
+    <div class="tape-bottom"><div><span>ALICI BASKISI</span><b id="buy-flow">—</b></div><div class="flow-bar"><i id="flow-fill"></i></div><small>Görünen son işlemler · agresör notional oranı</small></div>
+  </aside>
+</main>
+<section class="blotter panel">
+  <div class="blotter-top"><div class="tabs"><button class="tab active" data-tab="orders">Emirler <b id="open-count">0</b></button><button class="tab" data-tab="positions">Pozisyonlar <b id="position-count">0</b></button><button class="tab" data-tab="fills">Dolumlar</button><button class="tab" data-tab="auto">Otomatik işlemler <b id="auto-open-count">0</b></button><button class="tab" data-tab="system">Bağlantı</button></div><span id="order-mode-tag">PAPER EMİRLER</span></div>
+  <div id="blotter-content" class="blotter-content"></div>
+</section>
+<footer><span><i id="ws-dot"></i> <span id="ws-label">Terminal bağlanıyor</span></span><span id="event-count">0 mesaj</span><span>W / S: seçili bacak · SPACE: bu terminalin emir ve pozisyonları · ESC: kısayolları kapat</span><span>YEREL / 127.0.0.1</span></footer>
+<div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+<dialog id="settings-dialog"><form id="settings-form"><div class="dialog-title"><h2>Terminal ayarları</h2><button type="button" class="close-dialog">×</button></div><label>Z-score alarm eşiği<input id="setting-z" type="number" min="0.5" max="10" step="0.1" value="2"></label><label>RVOL alarm eşiği<input id="setting-rvol" type="number" min="1" max="100" step="0.5" value="5"></label><label>Varsayılan emir tutarı (USD)<input id="setting-usd" type="number" min="1" max="1000" step="10" value="100"></label><label class="check"><input type="checkbox" id="setting-sound" checked> Bilgisayarda sesli alarm</label><div class="dialog-actions"><button type="button" id="test-sound">Sesi test et</button><button class="primary" type="submit">Kaydet</button></div></form></dialog>
+<dialog id="connect-dialog"><form id="connect-form" autocomplete="off"><div class="dialog-title"><h2>Binance USDⓈ-M bağlantısı</h2><button type="button" class="close-dialog">×</button></div><p>Canlı emirler için kendi Futures API anahtarını bağla. Bağlantı kurmak emir göndermez.</p><label>API Key<input id="api-key" type="password" autocomplete="new-password" spellcheck="false" required minlength="16"></label><label>API Secret<input id="api-secret" type="password" autocomplete="new-password" spellcheck="false" required minlength="16"></label><label class="check"><input id="save-key" type="checkbox" checked> Windows Kimlik Bilgileri’nde sakla</label><div id="connect-result" class="dialog-result"></div><div class="dialog-actions"><button type="button" id="reconnect">Kayıtlı bağlantıyı dene</button><button type="submit" class="primary" id="connect-submit">Hesabı bağla</button></div><p class="fine-print">Anahtarlar bu bilgisayarda kalır. Para çekme yetkisi gerekmez. Space, yalnız bu terminalin yönettiği emir ve pozisyonları kapatır.</p></form></dialog>
+<dialog id="live-dialog"><div class="dialog-title"><h2>Canlı emir modu</h2><button class="close-dialog">×</button></div><p>W ve S, bağlı Binance hesabına gerçek pasif emir gönderecek. Seçili bacak ve tutar emir panelinde görünür.</p><div class="live-summary" id="live-summary"></div><button id="enable-live" class="danger">Canlı emir modunu aç</button></dialog>
+<dialog id="auto-rules-dialog"><form id="auto-rules-form"><div class="dialog-title"><h2>Otomasyon kuralları · PAPER</h2><button type="button" class="close-dialog">×</button></div><p>İki bacak toplam tutarı hedge oranına göre paylaşır. Aynı anda en fazla bir çift açılır. Otomatik işlemler ayrı sanal hesapta tutulur.</p><div class="auto-fields"><label>Giriş |Z|<input id="auto-entry" type="number" min="0.5" max="5" step="0.1" value="2"></label><label>Çıkış |Z|<input id="auto-exit" type="number" min="0.05" max="2" step="0.05" value="0.5"></label><label>Stop |Z|<input id="auto-stop-z" type="number" min="1" max="10" step="0.1" value="4"></label><label>Toplam iki bacak ($)<input id="auto-gross" type="number" min="20" max="1000" step="10" value="200"></label><label>İşlem zarar tetikleyicisi ($)<input id="auto-trade-loss" type="number" min="0.1" max="100" step="0.1" value="3"></label><label>Günlük zarar tetikleyicisi ($)<input id="auto-day-loss" type="number" min="0.1" max="500" step="0.1" value="10"></label><label>En uzun tutma (dakika)<input id="auto-minutes" type="number" min="1" max="120" step="1" value="30"></label></div><p class="fine-print">Bacaklar dolmazsa 10 saniyede iptal; kısmi hedge 2 saniyede kapatılmaya çalışılır. Zarar eşikleri kapanış tetikler; kayıp üst sınırı garantisi değildir. RVOL tek başına yön seçmez, otomatik giriş açmaz.</p><div class="dialog-actions"><button type="button" class="close-dialog">Vazgeç</button><button type="submit" class="primary">Kuralları kaydet</button></div></form></dialog>
+</body></html>

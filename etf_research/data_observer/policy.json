@@ -1,0 +1,19 @@
+{
+  "version": "free-etf-data-gate-v1",
+  "symbols": ["SPY", "IVV"],
+  "quote_max_age_seconds": 2,
+  "quote_pair_max_skew_seconds": 1,
+  "iiv_max_age_seconds": 20,
+  "iiv_pair_max_skew_seconds": 20,
+  "max_future_clock_seconds": 0.5,
+  "require_nbbo_or_verified_routable_venue": true,
+  "orders_enabled": false,
+  "profit_calculation_enabled": false,
+  "sources": [
+    {"id": "yahoo_spy_chart", "url": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1d&interval=1m", "kind": "chart", "symbol": "SPY"},
+    {"id": "yahoo_ivv_chart", "url": "https://query1.finance.yahoo.com/v8/finance/chart/IVV?range=1d&interval=1m", "kind": "chart", "symbol": "IVV"},
+    {"id": "yahoo_spy_iiv_candidate", "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ESPY-IV?range=1d&interval=1m", "kind": "iiv_candidate", "symbol": "SPY", "provider_symbol": "^SPY-IV"},
+    {"id": "yahoo_ivv_iiv_candidate", "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EIVV-IV?range=1d&interval=1m", "kind": "iiv_candidate", "symbol": "IVV", "provider_symbol": "^IVV-IV"},
+    {"id": "yahoo_bid_ask_access_probe", "url": "https://query1.finance.yahoo.com/v7/finance/quote?symbols=SPY%2CIVV", "kind": "quote_access_probe"}
+  ]
+}

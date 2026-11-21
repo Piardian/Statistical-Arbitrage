@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "unit_tests_passed": 16,
+  "source_responses_archived": 5,
+  "raw_hashes_verified": true,
+  "frozen_code_and_policy_verified": true,
+  "gate_replay_reproducible": true,
+  "report_links_verified": true,
+  "missing_quotes_rejected": true,
+  "conflicting_product_identity_rejected": true,
+  "no_orders_or_pnl": true,
+  "continuous_background_running": false,
+  "verified_run": "C:\\Users\\piard\\Documents\\Codex\\2026-11-07\\i-statistiksel-arbitraj-statarb-pairs\\outputs\\etf_research\\data_observer\\runs\\20261108T012439320686Z"
+}

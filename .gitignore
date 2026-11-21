@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+*.log
+*.pid
+*.lock
+*.sqlite*
+runs/
+etf_research/alpaca_bridge/records/
+**/process.json
+statarb_lab/background_process.json

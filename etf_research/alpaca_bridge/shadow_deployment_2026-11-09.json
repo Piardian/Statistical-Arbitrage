@@ -1,0 +1,64 @@
+{
+  "verified_utc": "2026-11-09T16:58:57.108392+00:00",
+  "tests_passed": 26,
+  "javascript_syntax": "PASS",
+  "etf_shadow_start": {
+    "ok": true,
+    "mode": "EXPERIMENTAL_LOCAL_SHADOW_NOT_NAV",
+    "real_orders": false
+  },
+  "etf_shadow_enabled": true,
+  "etf_worker_running": true,
+  "etf_mode": "EXPERIMENTAL_LOCAL_SHADOW_NOT_NAV",
+  "etf_iiv_verified": false,
+  "real_orders_enabled": false,
+  "old_capture_quality": {
+    "original_capture_samples": 300,
+    "fresh_and_synchronized": 300,
+    "median_pair_skew_seconds": 0.032881499999999994,
+    "median_spread_bps": {
+      "SPY": 0.8039770583686345,
+      "IVV": 11.064675184436663
+    }
+  },
+  "crypto": {
+    "automation_enabled": false,
+    "mode": "PAPER",
+    "stats": {
+      "attempts": 145,
+      "closed_with_fills": 22,
+      "unfilled_attempts": 123,
+      "full_pairs": 0,
+      "partial_entries": 22,
+      "unknown_entry_completion": 0,
+      "settled_count": 22,
+      "pending_count": 0,
+      "wins": 0,
+      "losses": 22,
+      "flats": 0,
+      "total_profit_usd": 0,
+      "total_loss_usd": 1.532567638499983,
+      "known_net_usd": -1.532567638499983,
+      "net_usd": -1.532567638499983,
+      "gross_pnl_usd": -0.18357099999998283,
+      "fees_usd": 1.3489966385,
+      "funding_usd": 0,
+      "win_rate_pct": 0.0,
+      "mean_net_usd": -0.06966216538636286,
+      "profit_factor": 0.0,
+      "no_losses": false,
+      "target_closes": 0,
+      "stop_closes": 0,
+      "target_wins": 0,
+      "target_losses": 0,
+      "closed_drawdown_usd": 1.5325676384999831,
+      "accounting_errors": 0
+    }
+  },
+  "source_hashes": {
+    "bridge.py": "fe66454dc6534fda267a4f3ed80b29fc5a5c439d4027b611af9aecc9171d0c82",
+    "shadow.py": "585a4b6884ebcefae08db99981b2da6cfd733cb38cd80140b8120083ffed84e4",
+    "shadow_rules.json": "0d25960d754f2b661ccdf934ecda57017457bad408f1077b8c15237ff1711054",
+    "page.html": "beb98ee7a801b852042023b00b64ad26196627e0c9da780a53c0357f668ab454"
+  }
+}

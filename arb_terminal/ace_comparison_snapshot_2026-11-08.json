@@ -1,0 +1,103 @@
+{
+  "observed_ms": 1794097682430,
+  "connections": {
+    "public": true,
+    "market": true
+  },
+  "mode": "PAPER",
+  "enabled": true,
+  "rules": {
+    "entry_z": 2.0,
+    "exit_z": 0.5,
+    "stop_z": 4.0,
+    "gross_usd": 200.0,
+    "max_trade_loss_usd": 3.0,
+    "daily_loss_usd": 10.0,
+    "max_holding_seconds": 1800,
+    "entry_timeout_seconds": 10,
+    "max_unhedged_seconds": 2,
+    "cooldown_seconds": 300,
+    "funding_buffer_seconds": 60
+  },
+  "stats": {
+    "attempts": 70,
+    "closed_with_fills": 12,
+    "unfilled_attempts": 58,
+    "full_pairs": 0,
+    "partial_entries": 12,
+    "unknown_entry_completion": 0,
+    "settled_count": 12,
+    "pending_count": 0,
+    "wins": 0,
+    "losses": 12,
+    "flats": 0,
+    "total_profit_usd": 0,
+    "total_loss_usd": 0.6681825966999889,
+    "known_net_usd": -0.6681825966999889,
+    "net_usd": -0.6681825966999889,
+    "gross_pnl_usd": -0.003624999999988887,
+    "fees_usd": 0.6645575967,
+    "funding_usd": 0,
+    "win_rate_pct": 0.0,
+    "mean_net_usd": -0.05568188305833241,
+    "profit_factor": 0.0,
+    "no_losses": false,
+    "target_closes": 0,
+    "stop_closes": 0,
+    "target_wins": 0,
+    "target_losses": 0,
+    "closed_drawdown_usd": 0.6681825966999889,
+    "accounting_errors": 0
+  },
+  "exit_reasons": {
+    "Veri kesintisi": {
+      "attempts": 4,
+      "filled": 1
+    },
+    "Dolum / hedge sorunu": {
+      "attempts": 65,
+      "filled": 11
+    },
+    "Hedef / fark kapandı": {
+      "attempts": 1,
+      "filled": 0
+    }
+  },
+  "fully_filled_pair_count": 0,
+  "partially_filled_entry_count": 12,
+  "source_records": 70,
+  "version_options": [
+    "ed228f6f056b",
+    "legacy"
+  ],
+  "active": null,
+  "recent_messages": [
+    {
+      "t": 1794087079360,
+      "text": "PUBLIC akışı bağlandı.",
+      "level": "info"
+    },
+    {
+      "t": 1794087076973,
+      "text": "PUBLIC bağlantısı koptu; yeniden bağlanılıyor.",
+      "level": "error"
+    },
+    {
+      "t": 1794086439477,
+      "text": "PUBLIC akışı bağlandı.",
+      "level": "info"
+    },
+    {
+      "t": 1794086436736,
+      "text": "PUBLIC bağlantısı koptu; yeniden bağlanılıyor.",
+      "level": "error"
+    }
+  ],
+  "source_sha256": {
+    "config.json": "f0ce5a18eaaa8431a58e4b2c5efefe2b9abadd0e9630e03e808ae7ac78fe29a4",
+    "engine.py": "8d8e38b3ab98ea3d7dd78dac696fbf60967e168c922b728bea8943831b4fe7b1",
+    "auto_trader.py": "1ac2f355f641ea277bf6f797ed2ff39a7241f708858c3192baca53c07450fa2d",
+    "broker.py": "a3426107a02d02f1d2472adc05b9249c34719248a47b3102e4cde6b3de538a89",
+    "performance.py": "049170582149b429cace20b8ae8acf15f71b6f7b12b5534f9db393c139d88a4e"
+  }
+}

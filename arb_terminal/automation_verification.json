@@ -1,0 +1,26 @@
+{
+  "verified_at_ms": 1794080168972,
+  "health": {
+    "app": "Relative Desk",
+    "running": true,
+    "port": 8766,
+    "mode": "PAPER",
+    "symbols": 20,
+    "connections": {
+      "public": true,
+      "market": true
+    },
+    "automation_enabled": false,
+    "automation_mode": "PAPER"
+  },
+  "ready_pairs": 11,
+  "automation_mode": "PAPER",
+  "automation_enabled": false,
+  "manual_panic_preserved": true,
+  "panic_start_guard_http": 400,
+  "invalid_live_setting_http": 422,
+  "automated_positions": 0,
+  "automated_orders": 0,
+  "unit_tests_passed": 33,
+  "real_orders_sent": false
+}
