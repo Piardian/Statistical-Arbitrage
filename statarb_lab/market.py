@@ -64,7 +64,7 @@ class Tape:
         if self.last_id is not None and ident <= self.last_id:
             return "duplicate"
         gap = self.last_id is not None and ident != self.last_id+1
-        idle = self.last_recv_ms is not None and recv_ms-self.last_recv_ms > warmup_ms
+        idle = self.last_recv_ms is not None and recv_ms-self.last_recv_ms >= warmup_ms
         if gap or idle:
             self.trades.clear()
             self.valid_since = recv_ms
