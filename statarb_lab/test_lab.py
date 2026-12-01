@@ -128,6 +128,8 @@ def test_gap_cancels_unfilled_entries_and_keeps_partial_risk():
     assert all(a["reason"]=="exit:gap" for a in r.actions)
     r.advance(1551,quotes(1551),{"Y":True,"X":True})
     assert r.state=="flat"
+    assert len(r.closed)==1
+    assert r.closed[0]["is_full_pair"] is False
 
 
 def test_maker_partial_fill_hedge_latency_and_late_trade_exclusion():
@@ -200,3 +202,33 @@ def test_missing_funding_blocks_pnl(tmp_path):
     synthetic_capture(tmp_path,funding=False)
     report=replay(tmp_path)
     assert report["variants"]["spread_taker"]["Y-X"]["net_mtm_usd"]["1"] is None
+
+
+
+def test_tape_restarts_warmup_after_inactivity():
+    t=Tape()
+    d=dict(a=1,p="100",q="1",m=False)
+    assert t.add(d,0)== "ok"
+    assert t.score(10000,10)==1
+    assert t.add({**d,"a":2},20001)== "idle_reset"
+    assert t.score(20002,10) is None
+
+
+def test_maker_hedge_timeout_unwinds_and_is_not_a_closed_pair():
+    r=PairRun("Y-X",model(),False,True,config())
+    r.on_signal(decision(z=-2.5),1000,quotes(1000))
+    q=quotes(1251)
+    q["Y"]["B"]=0.5
+    r.advance(1251,q,{"Y":True,"X":True})
+    r.on_trade(dict(p="99",q="2",m=True,T=1400),"Y",1401)
+    assert r.queue is None
+    assert r.state=="hedging"
+    assert r.q["Y"]>0 and r.q["X"]==0
+    # The X hedge quote is unavailable when the entry deadline expires.
+    r.advance(r.deadline+1,quotes(r.deadline+1),{"Y":True,"X":False})
+    assert r.state=="exiting"
+    assert not r.actions or all(a["reason"].startswith("exit:") for a in r.actions)
+    r.advance(r.deadline+300,quotes(r.deadline+300),{"Y":True,"X":True})
+    assert r.state=="flat"
+    assert len(r.closed)==1
+    assert r.closed[0]["is_full_pair"] is False
