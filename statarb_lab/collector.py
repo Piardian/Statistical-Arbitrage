@@ -136,7 +136,7 @@ class Collector:
                                 self.tapes[s]=Tape()
                                 self.r.log("gap",{"reason":"stale_exchange_trade"},s)
                                 continue
-                            result=self.tapes[s].add(d,received)
+                            result=self.tapes[s].add(d,received,self.c["flow_window_seconds"]*1000)
                             if result=="gap":
                                 self.r.log("gap",{"reason":"aggregate_trade_id_gap"},s)
                             if result!="duplicate":
@@ -253,8 +253,8 @@ async def main(args):
     formation=Path(args.formation) if args.formation else Path(json.loads((ROOT/"latest_formation.json").read_text())["path"])
     directory=ROOT/"runs"/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"_forward")
     directory.mkdir(parents=True,exist_ok=False)
-    write_json(ROOT/"latest_forward.json",{"path":str(directory)})
     collector=Collector(formation,directory)
+    write_json(ROOT/"latest_forward.json",{"path":str(directory)})
     print("READ_ONLY_RECORDING",directory,flush=True)
     await collector.run(args.seconds)
     print("RECORDING_COMPLETE",directory,flush=True)
