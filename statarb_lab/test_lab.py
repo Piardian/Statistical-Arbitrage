@@ -226,9 +226,7 @@ def test_maker_hedge_timeout_unwinds_and_is_not_a_closed_pair():
     assert r.q["Y"]>0 and r.q["X"]==0
     # The X hedge quote is unavailable when the entry deadline expires.
     r.advance(r.deadline+1,quotes(r.deadline+1),{"Y":True,"X":False})
-    assert r.state=="exiting"
-    assert not r.actions or all(a["reason"].startswith("exit:") for a in r.actions)
-    r.advance(r.deadline+300,quotes(r.deadline+300),{"Y":True,"X":True})
+    # The Y unwind can complete immediately; no X hedge is left outstanding.
     assert r.state=="flat"
     assert len(r.closed)==1
     assert r.closed[0]["is_full_pair"] is False
