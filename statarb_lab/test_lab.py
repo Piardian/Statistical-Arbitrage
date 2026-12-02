@@ -204,6 +204,38 @@ def test_missing_funding_blocks_pnl(tmp_path):
     assert report["variants"]["spread_taker"]["Y-X"]["net_mtm_usd"]["1"] is None
 
 
+def test_stale_mark_does_not_override_fresh_quote_mtm(tmp_path):
+    rows=[]
+    def add(kind,data,t,s=None):
+        rows.append(dict(seq=len(rows)+1,recv_ns=t*1000000,mono_ns=t*1000000,kind=kind,data=data,symbol=s))
+    c=config();c["max_holding_seconds"]=100000;m=model()
+    add("session_start",dict(config=c,models=dict(models={"Y-X":m})),1000)
+    add("clock",dict(offset_ms=0),1001)
+    for s in ("Y","X"):
+        add("depth_applied",{},1002,s)
+    for s in ("Y","X"):
+        add("quote",quotes(1003)[s],1003,s)
+    add("signal",decision(),1100)
+    for s in ("Y","X"):
+        add("quote",quotes(1400)[s],1400,s)
+    add("mark",dict(p="100"),1400,"Y")
+    for s in ("Y","X"):
+        q=quotes(14000)[s]
+        q["b"],q["a"]=110.,110.01
+        add("quote",q,14000,s)
+    add("session_end",dict(funding_fetch_complete=True,capture_end_ms=15000),15000)
+    with gzip.open(tmp_path/"events.jsonl.gz","wt",encoding="utf-8") as f:
+        for row in rows:
+            f.write(json.dumps(row)+"\n")
+    report=replay(tmp_path)
+    r=report["variants"]["spread_taker"]["Y-X"]
+    traded=-sum(f["q"]*f["p"] for f in r["fills"])
+    expected=traded+sum(q*110.005 for q in r["open_quantities"].values())
+    assert r["stale_open_valuation"] is False
+    assert r["pnl_valid"] is True
+    assert r["gross_mtm_usd"]==pytest.approx(expected)
+
+
 
 def test_tape_restarts_warmup_after_inactivity():
     t=Tape()

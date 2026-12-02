@@ -35,7 +35,7 @@ class PairRun:
         self.entry_filled_symbols=set()
         self.exit_filled_symbols=set()
 
-    def exit(self,now,reason):
+    def exit(self,now,reason,immediate=False):
         if self.state in ("flat","exiting"):
             return
         self.reason=reason
@@ -43,7 +43,8 @@ class PairRun:
         self.queue=None
         self.actions=[]
         self.state="exiting"
-        self.actions=[dict(s=s,q=-q,due=now+self.c["latency_ms"],reason="exit:"+reason)
+        due=now if immediate else now+self.c["latency_ms"]
+        self.actions=[dict(s=s,q=-q,due=due,reason="exit:"+reason)
                       for s,q in self.q.items() if abs(q)>1e-12]
 
     def fill(self,s,q,price,maker,now,role="entry"):
@@ -118,7 +119,8 @@ class PairRun:
                 self.state="flat"
                 self.missed+=1
                 return
-            self.exit(now,"hedge_timeout" if self.state=="hedging" else "entry_timeout_partial")
+            self.exit(now,"hedge_timeout" if self.state=="hedging" else "entry_timeout_partial",
+                      immediate=self.state=="hedging")
         if self.order and now>=self.order["due"]:
             o=self.order
             q=quotes.get(o["s"])
