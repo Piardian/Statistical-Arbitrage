@@ -31,8 +31,11 @@ class PairRun:
         self.queue=None
         self.queue_active_ms=None
         self.offset_ms=0.
+        self.entry_completed=False
+        self.entry_filled_symbols=set()
+        self.exit_filled_symbols=set()
 
-    def exit(self,now,reason):
+    def exit(self,now,reason,immediate=False):
         if self.state in ("flat","exiting"):
             return
         self.reason=reason
@@ -40,10 +43,11 @@ class PairRun:
         self.queue=None
         self.actions=[]
         self.state="exiting"
-        self.actions=[dict(s=s,q=-q,due=now+self.c["latency_ms"],reason="exit:"+reason)
+        due=now if immediate else now+self.c["latency_ms"]
+        self.actions=[dict(s=s,q=-q,due=due,reason="exit:"+reason)
                       for s,q in self.q.items() if abs(q)>1e-12]
 
-    def fill(self,s,q,price,maker,now):
+    def fill(self,s,q,price,maker,now,role="entry"):
         if not abs(q)>1e-12:
             return
         if self.first_fill is None:
@@ -51,8 +55,12 @@ class PairRun:
         self.q[s]+=q
         if abs(self.q[s])<1e-10:
             self.q[s]=0.
+        if role=="entry":
+            self.entry_filled_symbols.add(s)
+        elif role=="exit":
+            self.exit_filled_symbols.add(s)
         fee=abs(q*price)*(self.c["maker_fee_bps"] if maker else self.c["taker_fee_bps"])/10000
-        self.fills.append(dict(t=now,s=s,q=q,p=price,fee=fee,maker=maker))
+        self.fills.append(dict(t=now,s=s,q=q,p=price,fee=fee,maker=maker,role=role))
 
     def on_signal(self,d,now,quotes):
         self.last_signal=d
@@ -75,6 +83,9 @@ class PairRun:
         self.attempts+=1
         self.start=now
         self.first_fill=None
+        self.entry_completed=False
+        self.entry_filled_symbols=set()
+        self.exit_filled_symbols=set()
         self.group_start=len(self.fills)
         self.signal_side=-1 if z>0 else 1
         py=(quotes[y]["a"]+quotes[y]["b"])/2
@@ -98,19 +109,18 @@ class PairRun:
             return
         if self.first_fill is not None and now-self.first_fill>=self.c["max_holding_seconds"]*1000:
             self.exit(now,"time_stop")
-        if self.state=="entering" and now>=self.deadline:
+        if self.state in ("entering","hedging") and now>=self.deadline:
+            # Cancel every outstanding entry/hedge action at the deadline. Any filled
+            # exposure is immediately unwound; it is never promoted to a paired trade.
             self.order=None
             self.queue=None
-            # Pending hedge is allowed to execute, but unfilled original entry is cancelled.
-            self.actions=[a for a in self.actions if a["reason"]=="hedge"]
+            self.actions=[]
             if not any(abs(q)>1e-12 for q in self.q.values()):
                 self.state="flat"
-                self.actions=[]
                 self.missed+=1
                 return
-            self.state="open"
-            if not self.maker:
-                self.exit(now,"entry_timeout_partial")
+            self.exit(now,"hedge_timeout" if self.state=="hedging" else "entry_timeout_partial",
+                      immediate=self.state=="hedging")
         if self.order and now>=self.order["due"]:
             o=self.order
             q=quotes.get(o["s"])
@@ -146,24 +156,34 @@ class PairRun:
             signed=amount if buy else -amount
             raw=q["a"] if buy else q["b"]
             price=raw*(1+(1 if buy else -1)*self.c["extra_taker_slippage_bps"]/10000)
-            self.fill(a["s"],signed,price,False,now)
+            role="exit" if a["reason"].startswith("exit:") else "entry"
+            self.fill(a["s"],signed,price,False,now,role=role)
             a["q"]-=signed
             if abs(a["q"])>1e-10:
                 remaining.append(a)
         self.actions=remaining
-        if self.state=="entering" and not self.maker and not self.actions:
+        if (self.state in ("entering","hedging") and not self.actions
+                and (not self.maker or self.queue is None)):
             self.state="open"
+            self.entry_completed=True
         if self.state=="exiting" and not self.actions and not any(abs(q)>1e-10 for q in self.q.values()):
             if self.first_fill is not None:
                 fs=self.fills[self.group_start:]
+                full_pair=(self.entry_completed
+                           and self.entry_filled_symbols=={self.m["y"],self.m["x"]}
+                           and self.exit_filled_symbols=={self.m["y"],self.m["x"]})
                 gross=-sum(f["q"]*f["p"] for f in fs)
                 self.closed.append(dict(start=self.first_fill,end=now,gross=gross,
-                                        fees=sum(f["fee"] for f in fs),reason=self.reason,fill_count=len(fs)))
+                                        fees=sum(f["fee"] for f in fs),reason=self.reason,
+                                        fill_count=len(fs),is_full_pair=full_pair))
             self.state="flat"
             self.first_fill=None
+            self.entry_completed=False
+            self.entry_filled_symbols=set()
+            self.exit_filled_symbols=set()
 
     def on_trade(self,d,s,now):
-        if self.queue is None or s!=self.m["y"] or self.state!="entering":
+        if self.queue is None or s!=self.m["y"] or self.state not in ("entering","hedging"):
             return
         # aggTrade can aggregate up to 100ms and arrive late on a different socket.
         # Exclude the entire ambiguous interval around order activation.
@@ -173,12 +193,14 @@ class PairRun:
         fill=self.queue.trade(d)
         if fill:
             signed=self.queue.side*fill
-            self.fill(s,signed,self.queue.price,True,now)
+            self.fill(s,signed,self.queue.price,True,now,role="entry")
             self.actions.append(dict(s=self.m["x"],q=-signed*self.ratio,
                                      due=now+self.c["latency_ms"],reason="hedge"))
         if self.queue.remaining<=1e-12:
             self.queue=None
-            self.state="open"
+            self.state="hedging" if self.actions else "open"
+            if self.state=="open":
+                self.entry_completed=True
 
 
 def fresh(q,now,c):
@@ -233,7 +255,7 @@ def replay(path):
             for aq in arm_quotes.values():
                 aq[s]={**d,"t":now}
         elif kind=="mark":
-            last_mark[s]=float(d["p"])
+            last_mark[s]=dict(p=float(d["p"]),t=now)
         elif kind=="depth_applied":
             books[s]=True
         elif kind=="snapshot":
@@ -292,14 +314,14 @@ def replay(path):
                 if abs(q)<=1e-10:
                     continue
                 quote=quotes.get(s)
-                if not fresh(quote,ended,c):
-                    stale_open=True
-                mark=last_mark.get(s)
-                if mark is None and quote:
-                    mark=(quote["a"]+quote["b"])/2
-                if mark is None:
+                quote_fresh=fresh(quote,ended,c)
+                mark_row=last_mark.get(s)
+                mark_fresh=(mark_row is not None
+                            and 0<=ended-mark_row["t"]<=c["max_quote_age_ms"])
+                if not mark_fresh and not quote_fresh:
                     stale_open=True
                     continue
+                mark=(mark_row["p"] if mark_fresh else (quote["a"]+quote["b"])/2)
                 open_value+=q*mark
             gross=traded+open_value
             # Stress fixed fills: observed bid/ask is already in prices. Scale fees + explicit extra slippage.
@@ -308,7 +330,10 @@ def replay(path):
             valid=funding_complete and not funding_errors and not stale_open
             net={str(m):gross+funding_cash-m*fees-(m-1)*slip if valid else None for m in c["cost_stress"]}
             pair_results[n]=dict(enabled_at_formation=models[n]["enabled"],attempts=sim.attempts,
-                 missed_or_postonly_rejected=sim.missed,closed_pair_trades=len(sim.closed),state=sim.state,
+                 missed_or_postonly_rejected=sim.missed,closed_pair_trades=sum(1 for trade in sim.closed if trade.get("is_full_pair",False)),
+                 completed_round_trips=len(sim.closed),
+                 unpaired_unwinds=sum(1 for trade in sim.closed if not trade.get("is_full_pair",False)),
+                 state=sim.state,
                  open_quantities=sim.q,fill_count=len(sim.fills),gross_mtm_usd=gross,fees_usd=fees,
                  funding_cash_usd=funding_cash,net_mtm_usd=net,pnl_valid=valid,
                  funding_errors=funding_errors,stale_open_valuation=stale_open,closed=sim.closed,

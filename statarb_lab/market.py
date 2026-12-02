@@ -57,28 +57,34 @@ class Tape:
         self.trades = deque()
         self.last_id = None
         self.valid_since = None
+        self.last_recv_ms = None
 
-    def add(self, d, recv_ms):
+    def add(self, d, recv_ms, warmup_ms=10000):
         ident = int(d["a"])
         if self.last_id is not None and ident <= self.last_id:
             return "duplicate"
         gap = self.last_id is not None and ident != self.last_id+1
-        if gap:
+        idle = self.last_recv_ms is not None and recv_ms-self.last_recv_ms >= warmup_ms
+        if gap or idle:
             self.trades.clear()
             self.valid_since = recv_ms
         if self.valid_since is None:
             self.valid_since = recv_ms
         self.last_id = ident
+        self.last_recv_ms = recv_ms
         notional = float(d["p"])*float(d.get("nq",d["q"]))
         self.trades.append((recv_ms, -notional if d["m"] else notional))
         while self.trades and self.trades[0][0]<recv_ms-120000:
             self.trades.popleft()
-        return "gap" if gap else "ok"
+        return "gap" if gap else ("idle_reset" if idle else "ok")
 
     def score(self, now_ms, seconds):
-        if self.valid_since is None or now_ms-self.valid_since < seconds*1000:
+        window_ms = seconds*1000
+        if (self.valid_since is None or self.last_recv_ms is None
+                or now_ms-self.valid_since < window_ms
+                or now_ms-self.last_recv_ms > window_ms):
             return None
-        values = [v for t,v in self.trades if now_ms-seconds*1000<=t<=now_ms]
+        values = [v for t,v in self.trades if now_ms-window_ms<=t<=now_ms]
         total = sum(abs(v) for v in values)
         return sum(values)/total if total>0 else None
 

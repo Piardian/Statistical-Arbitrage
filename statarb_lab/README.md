@@ -8,9 +8,9 @@ Bu paket **salt okunur araştırma** içindir. API anahtarı istemez; hesap veya
 - Her sembolde tam **10.080 kapanmış 1 dakikalık mum**, ortak saat ızgarası. Eksik/tekrarlı mum varsa durur; veri doldurulmaz.
 - Log-fiyat OLS, sabit 10 gecikmeli Engle–Granger ve ADF. Dört çift üzerinde Holm aile düzeltmesi.
 - Fiyat seviyelerinde birim kök reddedilmemesi, farklarda reddedilmesi yardımcı kapıdır; I(1) olduğunun ispatı değildir.
-- β 0,1–5; tahmini AR(1) yarı ömür 2–360 dakika. Önceden belirlenmiş araştırma eşikleridir; optimize edilmemiştir.
+- β 0,1–5; tahmini AR(1) yarı ömür 2–1440 dakika. Önceden belirlenmiş araştırma eşikleridir; optimize edilmemiştir.
 - Katsayılar, spread ortalaması ve standart sapması formasyon boyunca hesaplanır; takip eden oturumda sabit kalır. **24 saat sonra model sinyalleri kapanır.**
-- Giriş: 2 ≤ |z| < 4. Çıkış: |z| ≤ 0,5 veya sıfır geçişi; stop: |z| ≥ 4; süre: 30 dakika. Veri/model kapısı kapanırsa yeni emir varsayılmaz, mevcut simüle risk ilk uygun kotasyonda kapatılmaya çalışılır.
+- Giriş: 2 ≤ |z| < 4. Çıkış: |z| ≤ 0,5 veya sıfır geçişi; stop: |z| ≥ 4; süre: 120 dakika. Veri/model kapısı kapanırsa yeni emir varsayılmaz, mevcut simüle risk ilk uygun kotasyonda kapatılmaya çalışılır.
 - Akış koşulu: son 10 saniyedeki agresif alış/satış notional dengesinin hedge oranıyla birleştirilmiş, dönüş yönüne göre işaretlenmiş skoru ≥ 0,15. Yeterli akış ısınması yoksa koşul geçmez. Bu, tam Cont OFI değildir. İlk beş defter kademesinin dengesizliği ayrıca kaydedilir; işlem filtresi yapılmaz.
 
 Formasyon ve model seçimi, bundan sonraki forward getirileri görülmeden dosyaya yazılır. Formasyon geçmişinden PnL üretilmez. Parametreler sonuçlara bakarak değiştirilirse yeni deney sayılır; önceki negatif sonuçlar saklanır.
@@ -34,11 +34,11 @@ Kayıt en fazla 24 saat veya 512 MiB sıkıştırılmış dosya bütçesiyle sı
 
 Her kol aynı kaydı bağımsız kullanır. Kol içinde ortak sembollerin görünür BBO likiditesi paylaşılır. İlk sermaye referansı 1.000 USD; çift başına sabit 200 USD brüt hedef. β log-fiyat modelinde parasal oran olarak kullanılır, X miktarı buna göre fiyatlarla çevrilir. Açık pozisyon miktarları işlem sırasında sabittir; beta yeniden hedge edilmez.
 
-250ms emir gecikmesi; yalnız gecikmeden sonraki yeni ve geçerli kotasyonda agresif dolum. Görünür en iyi kademe miktarı yetmezse kısmi dolum; defterin daha derininden sınırsız işlem varsayılmaz. Giriş zaman aşımı ve yarım hedge hesaba katılır. Pasif emirde snapshot/BBO büyüklüğü önümüzdeki kuyruk sayılır; iptallerden kuyruk avantajı alınmaz. Fiyata dokunmak dolum değildir. Aynı fiyattaki doğru agresör işlemleri kuyruğu tüketir; RPI dışı `nq` varsa kullanılır. Emir etkinleşmesi çevresindeki belirsiz 100ms toplu işlemler doluma sayılmaz. Fiyatın içinden geçen işlemler dolum kredisi vermez; bu yaklaşım bazı gerçek dolumları kaçırabilir.
+250ms emir gecikmesi; yalnız gecikmeden sonraki yeni ve geçerli kotasyonda agresif dolum. Görünür en iyi kademe miktarı yetmezse kısmi dolum; defterin daha derininden sınırsız işlem varsayılmaz. Giriş zaman aşımında bekleyen maker emirleri ve hedge emirleri iptal edilir; dolmuş tek bacak pozisyonu kapatılmaya çalışılır. Hedge tamamlanmadan pozisyon açık/başarılı çift işlem sayılmaz. Pasif emirde snapshot/BBO büyüklüğü önümüzdeki kuyruk sayılır; iptallerden kuyruk avantajı alınmaz. Fiyata dokunmak dolum değildir. Aynı fiyattaki doğru agresör işlemleri kuyruğu tüketir; RPI dışı `nq` varsa kullanılır. Emir etkinleşmesi çevresindeki belirsiz 100ms toplu işlemler doluma sayılmaz. Fiyatın içinden geçen işlemler dolum kredisi vermez; bu yaklaşım bazı gerçek dolumları kaçırabilir.
 
 Baz varsayım: maker 2bp, taker 5bp, agresif doluma ek 1bp kayma. Gerçek kişisel ücret tarifesi değildir. Bid/ask zaten dolum fiyatındadır. 1,5x/2x stres, **aynı miktar ve dolumlarda** ücret ve ek kaymayı artırır; gerçekleşmiş funding gelirini veya gözlenen bid/ask farkını çarpmaz. Funding işareti, ilgili anda açık olan imzalı miktardan hesaplanır; ödeme markı eksikse PnL geçersiz olur.
 
-Oturum sonunda açık pozisyonlar **kapanmış işlem sayılmaz**; MTM ayrıca raporlanır. Güncel değerleme yoksa net PnL `null` olur. Likidasyon, gerçek borsa marjı, piyasa etkisi, lot/kontrat yuvarlama ve gerçek kuyruk sırası henüz broker düzeyinde doğrulanmış değildir. Bu replay, araştırma dolum modelidir; gerçek işlem kaydı değildir. Önceki kısa örnekler artık dokunulmamış test sayılmaz.
+Yalnız iki bacağı da girişte dolmuş, giriş hedge'i tamamlanmış ve iki bacağı da çıkışta kapanmış işlemler `closed_pair_trades` sayılır. Tek bacaklı giriş/çıkışlar `unpaired_unwinds` olarak ayrı raporlanır. Oturum sonunda açık pozisyonlar **kapanmış işlem sayılmaz**; MTM ayrıca raporlanır. Güncel değerleme yoksa net PnL `null` olur. Likidasyon, gerçek borsa marjı, piyasa etkisi, lot/kontrat yuvarlama ve gerçek kuyruk sırası henüz broker düzeyinde doğrulanmış değildir. Bu replay, araştırma dolum modelidir; gerçek işlem kaydı değildir. Önceki kısa örnekler artık dokunulmamış test sayılmaz.
 
 ## Çalıştırma
 
